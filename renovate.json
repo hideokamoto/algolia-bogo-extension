@@ -12,7 +12,7 @@
       "automerge": false
     },
     {
-      "description": "The test matrix includes PHP 7.4. PHPUnit 9 is the last version that installs on PHP 7.4 (PHPUnit 10 needs PHP 8.1, 13 needs PHP 8.4.1), so a major update past 9 cannot install.",
+      "description": "composer.json requires yoast/phpunit-polyfills ^1.0, and the 1.x line accepts PHPUnit only up to 9 (^4.8.36 || ... || ^9.0 on Packagist). composer.json also declares PHP >=7.3, while PHPUnit 10 needs PHP 8.1. A major update past 9 cannot resolve until both of those change.",
       "matchManagers": [
         "composer"
       ],
