@@ -1,0 +1,64 @@
+version: 2.1
+
+# PHPUnit on wp-env (pipeline "ci" in hideokamoto/circleci-infra algolia_bogo_extension.tf runs this on every push).
+# Same steps as .github/workflows/test.yaml: wp-env starts WordPress with .wp-env.json (PHP 8.2, latest WordPress,
+# Bogo and WP Search with Algolia), and composer / PHPUnit run inside its cli container.
+
+jobs:
+  phpunit:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: medium.gen2
+    # wp-env mounts the plugin under the name of the checked-out directory.
+    # The npm scripts expect wp-content/plugins/algolia-bogo-extension.
+    working_directory: ~/algolia-bogo-extension
+    environment:
+      WP_ENV_START_TIMEOUT: "120000"
+    steps:
+      - checkout
+      - run:
+          name: Install Node.js 22 (nvm)
+          command: |
+            set -euo pipefail
+            export NVM_DIR="$HOME/.nvm"
+            if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+              curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+            fi
+            \. "$NVM_DIR/nvm.sh"
+            nvm install 22
+            nvm alias default 22
+            nvm use 22
+            echo 'export NVM_DIR="$HOME/.nvm"' >> "$BASH_ENV"
+            echo '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"' >> "$BASH_ENV"
+            echo 'nvm use 22 >/dev/null' >> "$BASH_ENV"
+            node -v
+            npm -v
+      - restore_cache:
+          keys:
+            - v1-npm-deps-{{ checksum "package-lock.json" }}
+            - v1-npm-deps-
+      - run:
+          name: Install Node dependencies
+          command: npm ci
+      - save_cache:
+          key: v1-npm-deps-{{ checksum "package-lock.json" }}
+          paths:
+            - node_modules
+      - run:
+          name: Start wp-env
+          command: npm run env:start
+      - run:
+          name: Install Composer dependencies inside wp-env
+          command: npm run test:install
+      - run:
+          name: Run PHPUnit
+          command: npm run test
+      - run:
+          name: Stop wp-env
+          command: npm run env:stop
+          when: always
+
+workflows:
+  test:
+    jobs:
+      - phpunit
