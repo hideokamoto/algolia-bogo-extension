@@ -58,6 +58,10 @@ jobs:
           key: v1-npm-deps-{{ checksum "package-lock.json" }}
           paths:
             - node_modules
+      # "plugins" keeps only this plugin. tests/bootstrap.php loads algolia-bogo.php alone and the WordPress test
+      # suite reinstalls its own tables, so Bogo and WP Search with Algolia from .wp-env.json never load in the tests
+      # (GitHub Actions ran them with Bogo active and none of the "Bogo is available" skips fired). Their
+      # latest-stable releases also refuse to activate on the oldest WordPress / PHP below.
       - run:
           name: Configure wp-env override (WordPress / PHP)
           command: |
@@ -71,7 +75,8 @@ jobs:
             cat > .wp-env.override.json \<< EOF
             {
               "core": ${WP_CORE_VALUE},
-              "phpVersion": "<< parameters.php_version >>"
+              "phpVersion": "<< parameters.php_version >>",
+              "plugins": ["."]
             }
             EOF
             cat .wp-env.override.json
