@@ -5,13 +5,6 @@
   ],
   "packageRules": [
     {
-      "description": "CircleCI runs here only on pushes to the default branch, so an update PR never gets a CircleCI check. No update merges by itself until a CircleCI pipeline runs on every push.",
-      "matchPackageNames": [
-        "*"
-      ],
-      "automerge": false
-    },
-    {
       "description": "composer.json requires yoast/phpunit-polyfills ^1.0, and the 1.x line accepts PHPUnit only up to 9 (^4.8.36 || ... || ^9.0 on Packagist), so PHPUnit 10 or later cannot resolve while that requirement stays. PHPUnit 10 also needs PHP 8.1, so moving past 9 would drop dev installs on PHP 7.3 to 8.0, which composer.json still declares (php >=7.3).",
       "matchManagers": [
         "composer"
