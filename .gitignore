@@ -12,3 +12,5 @@ node_modules/
 README-wp-now.md
 vendor/
 coverage/
+test-results/
+.wp-env.override.json
