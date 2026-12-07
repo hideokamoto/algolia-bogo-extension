@@ -110,13 +110,15 @@ jobs:
           when: always
 
 workflows:
-  # The oldest PHP the plugin declares (readme.txt "Requires PHP") on the oldest WordPress whose test suite
-  # runs PHPUnit 9, and the newest PHP on the latest WordPress.
+  # The oldest PHP wp-env can still build on the oldest WordPress whose test suite runs PHPUnit 9, and the
+  # newest PHP on the latest WordPress. readme.txt declares PHP 7.3, but wp-env's PHP 7.3 image is Debian
+  # bullseye and its `apt-get install $PHPIZE_DEPS` now fails with 404s from bullseye-security, so the
+  # oldest job runs PHP 7.4 (the same oldest job as algolia-headless and opendata-generator).
   test:
     jobs:
       - phpunit:
-          name: phpunit-php7.3-wp5.9
-          php_version: "7.3"
+          name: phpunit-php7.4-wp5.9
+          php_version: "7.4"
           wp_version: "5.9"
       - phpunit:
           name: phpunit-php8.4-wp-latest
@@ -125,5 +127,5 @@ workflows:
       # Keep this list in step with every phpunit job above.
       - all-tests-passed:
           requires:
-            - phpunit-php7.3-wp5.9
+            - phpunit-php7.4-wp5.9
             - phpunit-php8.4-wp-latest
