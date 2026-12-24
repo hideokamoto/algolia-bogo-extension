@@ -19,7 +19,7 @@
     "release": "node scripts/release.js"
   },
   "devDependencies": {
-    "@wordpress/env": "^10.35.0",
+    "@wordpress/env": "^12.0.0",
     "@wp-now/wp-now": "^0.1.74",
     "wp-readme-to-markdown": "^1.0.1"
   }
